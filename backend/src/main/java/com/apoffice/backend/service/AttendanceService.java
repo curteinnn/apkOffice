@@ -102,8 +102,7 @@ public class AttendanceService {
         List<Tugas> tugasBelumSelesai = tugasRepository
                 .findAssignedToOnDate(user, hariIni)
                 .stream()
-                .filter(tugas -> "PENDING".equals(tugas.getStatus())
-                        || "IN_PROGRESS".equals(tugas.getStatus()))
+                .filter(tugas -> isBlockingCheckOutStatus(tugas.getStatus()))
                 .toList();
 
         if (!tugasBelumSelesai.isEmpty()) {
@@ -122,8 +121,7 @@ public class AttendanceService {
                     HttpStatus.BAD_REQUEST,
                     "Check-out belum dapat dilakukan. Masih ada "
                             + tugasBelumSelesai.size()
-                            + " tugas hari ini berstatus PENDING atau IN_PROGRESS: "
-                            + daftarJudul
+                            + " tugas hari ini yang belum selesai"
             );
         }
 
@@ -133,6 +131,14 @@ public class AttendanceService {
         attendance.setJamKeluar(sekarang);
 
         return attendanceRepository.save(attendance);
+    }
+
+    private boolean isBlockingCheckOutStatus(String status) {
+        if (status == null) return false;
+        return switch (status.trim().toUpperCase(java.util.Locale.ROOT)) {
+            case "PENDING", "IN_PROGRESS" -> true;
+            default -> false;
+        };
     }
 
     public List<Attendance> getMyAttendance(String username) {

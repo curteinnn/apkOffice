@@ -203,11 +203,11 @@ public class loginadmin extends javax.swing.JFrame {
     }//GEN-LAST:event_bloginActionPerformed
 
     private void tpassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tpassActionPerformed
-        // TODO add your handling code here:
+        blogin.doClick();
     }//GEN-LAST:event_tpassActionPerformed
 
     private void tuserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tuserActionPerformed
-        // TODO add your handling code here:
+        tpass.requestFocusInWindow();
     }//GEN-LAST:event_tuserActionPerformed
 
     /**

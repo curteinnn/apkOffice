@@ -4,6 +4,7 @@ import com.mycompany.admin.desktop.api.ApiContext;
 import com.mycompany.admin.desktop.dto.TaskDto;
 import com.mycompany.admin.desktop.dto.UserDto;
 import com.mycompany.admin.desktop.service.TaskApiService;
+import com.mycompany.admin.desktop.util.ExcelTableExporter;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -20,7 +21,7 @@ import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 
 /** Shared Swing view for task productivity and approved-assignment amount reports. */
-public class TaskReportFrame extends javax.swing.JFrame {
+public class TaskReportFrame extends javax.swing.JFrame implements com.mycompany.admin.desktop.ui.RefreshablePage {
     public enum ReportMode { PRODUCTIVITY, APPROVED_AMOUNT }
 
     private record EmployeeOption(Long id, String name) {
@@ -59,6 +60,9 @@ public class TaskReportFrame extends javax.swing.JFrame {
         setTitle(mode == ReportMode.PRODUCTIVITY
                 ? "Rekap Tugas per Karyawan" : "Rekap Nominal Tugas per Karyawan");
         lblTitle.setText(getTitle());
+        btnExport.addActionListener(evt -> ExcelTableExporter.export(this, tableReport,
+                mode == ReportMode.PRODUCTIVITY ? "RekapTugas.xlsx" : "RekapNominalTugas.xlsx",
+                mode == ReportMode.PRODUCTIVITY ? "Rekap Tugas" : "Rekap Nominal"));
         tableReport.setModel(tableModel);
         tableReport.setAutoCreateRowSorter(true);
         tableReport.setFillsViewportHeight(true);
@@ -93,7 +97,6 @@ public class TaskReportFrame extends javax.swing.JFrame {
 
     private void loadTasks() {
         btnApply.setEnabled(false);
-        btnRefresh.setEnabled(false);
         new SwingWorker<List<TaskDto>, Void>() {
             @Override protected List<TaskDto> doInBackground() throws Exception {
                 return new TaskApiService(ApiContext.client()).getAll();
@@ -108,7 +111,6 @@ public class TaskReportFrame extends javax.swing.JFrame {
                     showError(ex);
                 } finally {
                     btnApply.setEnabled(true);
-                    btnRefresh.setEnabled(true);
                 }
             }
         }.execute();
@@ -256,7 +258,7 @@ public class TaskReportFrame extends javax.swing.JFrame {
         lblEmployee = new javax.swing.JLabel();
         cmbEmployee = new javax.swing.JComboBox<>();
         btnApply = new javax.swing.JButton();
-        btnRefresh = new javax.swing.JButton();
+        btnExport = new javax.swing.JButton();
         lblSummary = new javax.swing.JLabel();
         scrollPane = new javax.swing.JScrollPane();
         tableReport = new javax.swing.JTable();
@@ -280,9 +282,8 @@ public class TaskReportFrame extends javax.swing.JFrame {
         btnApply.setText("Terapkan");
         btnApply.addActionListener(this::btnApplyActionPerformed);
         getContentPane().add(btnApply, new org.netbeans.lib.awtextra.AbsoluteConstraints(778, 76, 110, 32));
-        btnRefresh.setText("Muat Ulang");
-        btnRefresh.addActionListener(this::btnRefreshActionPerformed);
-        getContentPane().add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(898, 76, 150, 32));
+        btnExport.setText("Export Excel");
+        getContentPane().add(btnExport, new org.netbeans.lib.awtextra.AbsoluteConstraints(900, 76, 148, 32));
         lblSummary.setText("Memuat data...");
         getContentPane().add(lblSummary, new org.netbeans.lib.awtextra.AbsoluteConstraints(32, 126, 1016, 28));
         scrollPane.setViewportView(tableReport);
@@ -291,11 +292,11 @@ public class TaskReportFrame extends javax.swing.JFrame {
     // </editor-fold>//GEN-END:initComponents
 
     private void btnApplyActionPerformed(java.awt.event.ActionEvent evt) { applyFilters(); }
-    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) { loadTasks(); }
+    @Override public void refreshData() { loadTasks(); }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnApply;
-    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnExport;
     private javax.swing.JComboBox<EmployeeOption> cmbEmployee;
     private javax.swing.JLabel lblEmployee;
     private javax.swing.JLabel lblEndDate;

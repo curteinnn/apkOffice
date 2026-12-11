@@ -118,6 +118,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
+            if (user.getRole() == User.Role.EMPLOYEE && !user.hasActiveJabatan()) {
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
+                response.getWriter().write(
+                        "{\"message\":\"Akses akun ditangguhkan karena jabatan sedang dinonaktifkan. Silakan hubungi administrator.\"}"
+                );
+                return;
+            }
+
             // Identitas untuk digunakan controller.
             request.setAttribute("username", username);
             request.setAttribute("role", role);

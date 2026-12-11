@@ -36,6 +36,13 @@ public class AuthService {
                         )
                 );
 
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Username atau password salah"
+            );
+        }
+
         if (user.getStatus() != User.Status.ACTIVE) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
@@ -43,10 +50,10 @@ public class AuthService {
             );
         }
 
-       if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+        if (user.getRole() == User.Role.EMPLOYEE && !user.hasActiveJabatan()) {
             throw new ResponseStatusException(
-                HttpStatus.UNAUTHORIZED,
-                "Username atau password salah"
+                    HttpStatus.FORBIDDEN,
+                    "Akses akun ditangguhkan karena jabatan sedang dinonaktifkan. Silakan hubungi administrator."
             );
         }
 

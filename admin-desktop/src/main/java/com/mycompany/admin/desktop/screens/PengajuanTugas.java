@@ -34,7 +34,7 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author argag
  */
-public class PengajuanTugas extends javax.swing.JFrame {
+public class PengajuanTugas extends javax.swing.JFrame implements com.mycompany.admin.desktop.ui.RefreshablePage {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PengajuanTugas.class.getName());
     private JList<UserDto> employeeList;
@@ -118,7 +118,9 @@ public class PengajuanTugas extends javax.swing.JFrame {
         descriptionField.setText(task.deskripsi() == null ? "" : task.deskripsi());
     }
 
-    private void loadEmployees() {
+    private void loadEmployees() { loadEmployees(Set.of(), false); }
+
+    private void loadEmployees(Set<Long> retainedIds, boolean retainSelection) {
         jButton1.setEnabled(false);
         new SwingWorker<List<UserDto>, Void>() {
             @Override protected List<UserDto> doInBackground() throws Exception {
@@ -132,12 +134,11 @@ public class PengajuanTugas extends javax.swing.JFrame {
                 try {
                     List<UserDto> employees = get();
                     employeeList.setListData(employees.toArray(UserDto[]::new));
-                    if (editingTask != null && editingTask.assignees() != null) {
-                        Set<Long> assignedIds = editingTask.assignees().stream()
-                                .map(UserDto::id).collect(Collectors.toSet());
-                        for (int i = 0; i < employees.size(); i++) {
-                            if (assignedIds.contains(employees.get(i).id())) employeeList.addSelectionInterval(i, i);
-                        }
+                    Set<Long> selectedIds = retainSelection ? retainedIds
+                            : editingTask == null || editingTask.assignees() == null ? Set.of()
+                            : editingTask.assignees().stream().map(UserDto::id).collect(Collectors.toSet());
+                    for (int i = 0; i < employees.size(); i++) {
+                        if (selectedIds.contains(employees.get(i).id())) employeeList.addSelectionInterval(i, i);
                     }
                     if (employees.isEmpty()) {
                         JOptionPane.showMessageDialog(PengajuanTugas.this,
@@ -155,7 +156,9 @@ public class PengajuanTugas extends javax.swing.JFrame {
         }.execute();
     }
 
-    private void loadJenisTugas() {
+    private void loadJenisTugas() { loadJenisTugas(null, false); }
+
+    private void loadJenisTugas(String retainedId, boolean retainSelection) {
         jButton1.setEnabled(false);
         new SwingWorker<List<JenisTugasDto>, Void>() {
             @Override protected List<JenisTugasDto> doInBackground() throws Exception {
@@ -166,9 +169,12 @@ public class PengajuanTugas extends javax.swing.JFrame {
                     List<JenisTugasDto> rows = get();
                     jenisTugasBox.setModel(new DefaultComboBoxModel<>(rows.toArray(JenisTugasDto[]::new)));
                     jenisTugasLoaded = !rows.isEmpty();
-                    if (editingTask != null && editingTask.jenisTugas() != null) {
+                    String selectedId = retainSelection ? retainedId
+                            : editingTask == null || editingTask.jenisTugas() == null ? null
+                            : editingTask.jenisTugas().id();
+                    if (selectedId != null) {
                         for (int i = 0; i < rows.size(); i++) {
-                            if (rows.get(i).id().equals(editingTask.jenisTugas().id())) {
+                            if (rows.get(i).id().equals(selectedId)) {
                                 jenisTugasBox.setSelectedIndex(i);
                                 break;
                             }
@@ -360,6 +366,17 @@ public class PengajuanTugas extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    @Override public void refreshData() {
+        Set<Long> selectedIds = employeeList.getSelectedValuesList().stream()
+                .map(UserDto::id).collect(Collectors.toSet());
+        JenisTugasDto selectedType = (JenisTugasDto) jenisTugasBox.getSelectedItem();
+        employeesLoaded = false;
+        jenisTugasLoaded = false;
+        updateSubmitEnabled();
+        loadEmployees(selectedIds, true);
+        loadJenisTugas(selectedType == null ? null : selectedType.id(), true);
+    }
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) { submitTask(); }
 

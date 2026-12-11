@@ -56,10 +56,9 @@
       <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnApplyActionPerformed"/></Events>
       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription"><AbsoluteConstraints x="778" y="76" width="110" height="32"/></Constraint></Constraints>
     </Component>
-    <Component class="javax.swing.JButton" name="btnRefresh">
-      <Properties><Property name="text" type="java.lang.String" value="Muat Ulang"/></Properties>
-      <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRefreshActionPerformed"/></Events>
-      <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription"><AbsoluteConstraints x="898" y="76" width="150" height="32"/></Constraint></Constraints>
+    <Component class="javax.swing.JButton" name="btnExport">
+      <Properties><Property name="text" type="java.lang.String" value="Export Excel"/></Properties>
+      <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription"><AbsoluteConstraints x="900" y="76" width="148" height="32"/></Constraint></Constraints>
     </Component>
     <Component class="javax.swing.JLabel" name="lblSummary">
       <Properties><Property name="text" type="java.lang.String" value="Memuat data..."/></Properties>

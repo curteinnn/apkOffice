@@ -293,7 +293,7 @@ export default function ListTugas() {
               </div>
             </div>
 
-            {isCheckedOut && (
+            {isCheckedOut && selectedTugas.status !== "SUBMITTED" && (
               <p className="mt-6 rounded-lg bg-orange-50 p-3 text-center text-sm text-orange-800">
                 Mode lihat saja: aksi tugas dikunci karena Anda sudah check-out.
               </p>

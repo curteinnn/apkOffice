@@ -22,6 +22,7 @@ public final class ButtonStyler {
     private static final Color DISABLED = new Color(170, 185, 210);
     private static final Color WHITE = Color.WHITE;
     private static final String STYLED = ButtonStyler.class.getName() + ".styled";
+    private static final String SELECTED = ButtonStyler.class.getName() + ".selected";
 
     private ButtonStyler() { }
 
@@ -43,13 +44,17 @@ public final class ButtonStyler {
         }
     }
 
+    /** Marks a navigation button as the currently displayed page. */
+    public static void setSelected(JButton button, boolean selected) {
+        button.putClientProperty(SELECTED, selected);
+        updateBackground(button);
+    }
+
     private static void style(JButton button) {
         if (Boolean.TRUE.equals(button.getClientProperty(STYLED))) return;
         button.putClientProperty(STYLED, Boolean.TRUE);
         boolean danger = isDanger(button);
         Color base = danger ? RED : BLUE;
-        Color hover = danger ? RED_HOVER : BLUE_HOVER;
-        Color pressed = danger ? new Color(153, 27, 27) : BLUE_PRESSED;
 
         button.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         button.setMargin(new Insets(8, 14, 8, 14));
@@ -61,15 +66,22 @@ public final class ButtonStyler {
         button.setRolloverEnabled(true);
         button.setBorder(new CompoundBorder(new LineBorder(base.darker(), 1, true),
                 BorderFactory.createEmptyBorder(3, 7, 3, 7)));
-        button.getModel().addChangeListener(event -> {
-            if (!button.isEnabled()) button.setBackground(DISABLED);
-            else if (button.getModel().isPressed()) button.setBackground(pressed);
-            else if (button.getModel().isRollover()) button.setBackground(hover);
-            else button.setBackground(base);
-        });
-        button.addPropertyChangeListener("enabled", event ->
-                button.setBackground(button.isEnabled() ? base : DISABLED));
+        button.getModel().addChangeListener(event -> updateBackground(button));
+        button.addPropertyChangeListener("enabled", event -> updateBackground(button));
         if (!button.isEnabled()) button.setBackground(DISABLED);
+    }
+
+    private static void updateBackground(JButton button) {
+        boolean danger = isDanger(button);
+        Color base = danger ? RED : BLUE;
+        Color hover = danger ? RED_HOVER : BLUE_HOVER;
+        Color pressed = danger ? new Color(153, 27, 27) : BLUE_PRESSED;
+        boolean selected = Boolean.TRUE.equals(button.getClientProperty(SELECTED));
+        if (!button.isEnabled()) button.setBackground(DISABLED);
+        else if (button.getModel().isPressed()) button.setBackground(pressed);
+        else if (selected) button.setBackground(BLUE_HOVER);
+        else if (button.getModel().isRollover()) button.setBackground(hover);
+        else button.setBackground(base);
     }
 
     private static boolean isDanger(AbstractButton button) {

@@ -31,6 +31,9 @@ public class Dashboard extends javax.swing.JFrame {
             java.util.logging.Logger.getLogger(Dashboard.class.getName());
     private JPanel contentCards;
     private final Map<String, JPanel> pages = new HashMap<>();
+    private final Map<String, Runnable> pageRefreshers = new HashMap<>();
+    private final Map<String, JButton> navigationButtons = new HashMap<>();
+    private String activePageKey = "dashboard";
     private JPanel taskEditorHost;
     private ListTugas taskReportList;
 
@@ -48,6 +51,18 @@ public class Dashboard extends javax.swing.JFrame {
     }
 
     private void configureNavigation() {
+        navigationButtons.put("dashboard", btnHome);
+        pageRefreshers.put("dashboard", this::refreshDashboardData);
+        navigationButtons.put("master-employees", btnEmployees);
+        navigationButtons.put("master-jabatan", btnJabatan);
+        navigationButtons.put("master-jenis-tugas", btnJenisTugas);
+        navigationButtons.put("attendance", btnAttendance);
+        navigationButtons.put("task-management", btnTaskManagement);
+        navigationButtons.put("task-verification", btnTaskVerification);
+        navigationButtons.put("report-task-list", btnTaskList);
+        navigationButtons.put("report-attendance", btnAttendanceReport);
+        navigationButtons.put("report-productivity", btnTaskReport);
+        navigationButtons.put("report-nominal", btnNominalReport);
         btnHome.addActionListener(evt -> showPage("dashboard", () -> mainPanel));
         btnEmployees.addActionListener(evt -> showFramePage("master-employees", TambahKaryawan::new));
         btnJabatan.addActionListener(evt -> showFramePage("master-jabatan", MasterJabatan::new));
@@ -73,6 +88,7 @@ public class Dashboard extends javax.swing.JFrame {
         lblWelcome.setText("Selamat datang, " + (current == null ? "Admin" : current.namaLengkap)
                 + " · Ringkasan operasional MyIn");
         lblDate.setText(LocalDate.now(ZoneId.of("Asia/Jakarta")).toString());
+        updateActiveNavigation();
     }
 
     private void configureWorkspace() {
@@ -114,20 +130,36 @@ public class Dashboard extends javax.swing.JFrame {
     }
 
     private void showFramePage(String key, Supplier<? extends javax.swing.JFrame> factory) {
-        showPage(key, () -> takeFrameContent(factory.get()));
+        showPage(key, () -> {
+            javax.swing.JFrame frame = factory.get();
+            if (frame instanceof com.mycompany.admin.desktop.ui.RefreshablePage refreshable) {
+                pageRefreshers.put(key, refreshable::refreshData);
+            }
+            return takeFrameContent(frame);
+        });
+    }
+    private void showPage(String key, Supplier<JPanel> factory) {
+        showPage(key, factory, true);
     }
 
-    private void showPage(String key, Supplier<JPanel> factory) {
+    private void showPage(String key, Supplier<JPanel> factory, boolean refreshCachedPage) {
         try {
             JPanel page = pages.get(key);
+            boolean newlyCreated = page == null;
             if (page == null) {
                 page = factory.get();
                 contentCards.add(page, key);
                 pages.put(key, page);
             }
+            activePageKey = key;
+            updateActiveNavigation();
             ((CardLayout) contentCards.getLayout()).show(contentCards, key);
             contentCards.revalidate();
             contentCards.repaint();
+            if (!newlyCreated && refreshCachedPage) {
+                Runnable refresh = pageRefreshers.get(key);
+                if (refresh != null) refresh.run();
+            }
         } catch (RuntimeException ex) {
             LOGGER.log(java.util.logging.Level.SEVERE, "Gagal membuka menu: " + key, ex);
             Throwable cause = ex.getCause() == null ? ex : ex.getCause();
@@ -171,6 +203,7 @@ public class Dashboard extends javax.swing.JFrame {
             if (task == null) installTaskEditor(editorHost, null);
             else showPage("report-task-list", this::createTaskReportPage);
         });
+        pageRefreshers.put("task-management", editor::refreshData);
         JPanel editorPanel = takeFrameContent(editor);
         editorHost.removeAll();
         editorHost.add(editorPanel, BorderLayout.CENTER);
@@ -181,12 +214,13 @@ public class Dashboard extends javax.swing.JFrame {
     }
 
     private void showTaskEditor(TaskDto task) {
-        showPage("task-management", this::createTaskManagementPage);
+        showPage("task-management", this::createTaskManagementPage, false);
         installTaskEditor(taskEditorHost, task);
     }
 
     private JPanel createTaskVerificationPage() {
         ListTugas verification = new ListTugas(ListTugas.PageMode.VERIFICATION);
+        pageRefreshers.put("task-verification", verification::refreshData);
         JPanel table = takeFrameContent(verification);
         com.mycompany.admin.desktop.ui.ButtonStyler.apply(table);
         return table;
@@ -194,6 +228,7 @@ public class Dashboard extends javax.swing.JFrame {
 
     private JPanel createTaskReportPage() {
         ListTugas report = new ListTugas(ListTugas.PageMode.REPORT);
+        pageRefreshers.put("report-task-list", report::refreshData);
         taskReportList = report;
         report.setEditHandler(this::showTaskEditor);
         JPanel table = takeFrameContent(report);
@@ -201,6 +236,16 @@ public class Dashboard extends javax.swing.JFrame {
         return table;
     }
 
+    private void updateActiveNavigation() {
+        navigationButtons.forEach((key, button) ->
+                com.mycompany.admin.desktop.ui.ButtonStyler.setSelected(button, key.equals(activePageKey)));
+    }
+
+
+    private void refreshDashboardData() {
+        lblDate.setText(LocalDate.now(ZoneId.of("Asia/Jakarta")).toString());
+        loadDashboardData();
+    }
     private void loadDashboardData() {
         lblEmployeeCount.setText("…");
         lblPresentCount.setText("…");
@@ -378,7 +423,8 @@ public class Dashboard extends javax.swing.JFrame {
         mainPanel.add(lblWelcome, new org.netbeans.lib.awtextra.AbsoluteConstraints(28, 57, 600, 24));
 
         lblDate.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        mainPanel.add(lblDate, new org.netbeans.lib.awtextra.AbsoluteConstraints(760, 24, 230, 26));
+        mainPanel.add(lblDate, new org.netbeans.lib.awtextra.AbsoluteConstraints(760, 24, 110, 26));
+
 
         cardEmployees.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -438,6 +484,7 @@ public class Dashboard extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
 
     private void btnTaskManagementActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTaskManagementActionPerformed
         // TODO add your handling code here:

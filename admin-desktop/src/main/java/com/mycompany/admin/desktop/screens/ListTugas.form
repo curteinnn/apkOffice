@@ -97,13 +97,13 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="javax.swing.JButton" name="btnRefresh">
+        <Component class="javax.swing.JButton" name="btnExport">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Muat Ulang"/>
+            <Property name="text" type="java.lang.String" value="Export Excel"/>
           </Properties>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="882" y="76" width="150" height="36"/>
+              <AbsoluteConstraints x="882" y="76" width="166" height="36"/>
             </Constraint>
           </Constraints>
         </Component>

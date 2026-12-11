@@ -13,7 +13,7 @@ import javax.swing.JTextField;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 
-public class MasterJenisTugas extends javax.swing.JFrame {
+public class MasterJenisTugas extends javax.swing.JFrame implements com.mycompany.admin.desktop.ui.RefreshablePage {
     private final DefaultTableModel model = new DefaultTableModel(new String[]{"ID", "Nama Jenis Tugas"}, 0) {
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
@@ -136,7 +136,6 @@ public class MasterJenisTugas extends javax.swing.JFrame {
         btnAdd.setEnabled(enabled);
         btnEdit.setEnabled(enabled);
         btnDelete.setEnabled(enabled);
-        btnRefresh.setEnabled(enabled);
     }
 
     private void showError(String title, Exception ex) {
@@ -161,7 +160,6 @@ public class MasterJenisTugas extends javax.swing.JFrame {
         btnAdd = new javax.swing.JButton();
         btnEdit = new javax.swing.JButton();
         btnDelete = new javax.swing.JButton();
-        btnRefresh = new javax.swing.JButton();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Master Jenis Tugas");
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -183,9 +181,6 @@ public class MasterJenisTugas extends javax.swing.JFrame {
         btnDelete.setText("Hapus");
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
         rootPanel.add(btnDelete, new org.netbeans.lib.awtextra.AbsoluteConstraints(326, 620, 130, 36));
-        btnRefresh.setText("Muat Ulang");
-        btnRefresh.addActionListener(this::btnRefreshActionPerformed);
-        rootPanel.add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(468, 620, 140, 36));
         getContentPane().add(rootPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1080, 690));
         pack();
     }
@@ -194,13 +189,12 @@ public class MasterJenisTugas extends javax.swing.JFrame {
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) { addRow(); }
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) { editRow(); }
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) { deleteRow(); }
-    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) { loadRows(); }
+    @Override public void refreshData() { loadRows(); }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdd;
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnEdit;
-    private javax.swing.JButton btnRefresh;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JPanel rootPanel;
     private javax.swing.JScrollPane scrollPane;

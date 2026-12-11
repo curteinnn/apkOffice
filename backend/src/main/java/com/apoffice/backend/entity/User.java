@@ -85,6 +85,11 @@ public String getJabatan() {
     return jabatanRef == null ? null : jabatanRef.getNama();
 }
 
+@JsonIgnore
+public boolean hasActiveJabatan() {
+    return jabatanRef != null && jabatanRef.getStatus() == Jabatan.Status.ACTIVE;
+}
+
 @JsonProperty("jabatanId")
 public Long getJabatanId() {
     return jabatanRef == null ? null : jabatanRef.getId();

@@ -10,7 +10,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 
-public class MasterJabatan extends javax.swing.JFrame {
+public class MasterJabatan extends javax.swing.JFrame implements com.mycompany.admin.desktop.ui.RefreshablePage {
     private final DefaultTableModel model = new DefaultTableModel(
             new String[]{"ID", "Nama Jabatan", "Status"}, 0) {
         @Override public boolean isCellEditable(int row, int column) { return false; }
@@ -92,9 +92,11 @@ public class MasterJabatan extends javax.swing.JFrame {
         JabatanDto selected = requireSelection();
         if (selected == null) return;
         String nextStatus = "ACTIVE".equals(selected.status()) ? "INACTIVE" : "ACTIVE";
-        int answer = JOptionPane.showConfirmDialog(this,
-                ("ACTIVE".equals(nextStatus) ? "Aktifkan" : "Nonaktifkan")
-                        + " jabatan " + selected.nama() + "?",
+        String confirmation = "ACTIVE".equals(nextStatus)
+                ? "Aktifkan kembali jabatan " + selected.nama() + "? Karyawan dapat login kembali."
+                : "Nonaktifkan jabatan " + selected.nama()
+                        + "? Karyawan dengan jabatan ini tidak dapat login atau menggunakan layanan sampai jabatan diaktifkan kembali.";
+        int answer = JOptionPane.showConfirmDialog(this, confirmation,
                 "Konfirmasi Status", JOptionPane.YES_NO_OPTION);
         if (answer != JOptionPane.YES_OPTION) return;
         runMutation("Status jabatan berhasil diperbarui.",
@@ -149,7 +151,6 @@ public class MasterJabatan extends javax.swing.JFrame {
         btnEdit.setEnabled(enabled);
         btnToggle.setEnabled(enabled);
         btnDelete.setEnabled(enabled);
-        btnRefresh.setEnabled(enabled);
     }
 
     private void showError(String title, Exception ex) {
@@ -176,7 +177,6 @@ public class MasterJabatan extends javax.swing.JFrame {
         btnEdit = new javax.swing.JButton();
         btnToggle = new javax.swing.JButton();
         btnDelete = new javax.swing.JButton();
-        btnRefresh = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Master Jabatan");
@@ -204,9 +204,6 @@ public class MasterJabatan extends javax.swing.JFrame {
         btnDelete.setText("Hapus");
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
         rootPanel.add(btnDelete, new org.netbeans.lib.awtextra.AbsoluteConstraints(488, 620, 130, 36));
-        btnRefresh.setText("Muat Ulang");
-        btnRefresh.addActionListener(this::btnRefreshActionPerformed);
-        rootPanel.add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 620, 140, 36));
         getContentPane().add(rootPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1080, 690));
         pack();
     }
@@ -216,13 +213,12 @@ public class MasterJabatan extends javax.swing.JFrame {
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) { editJabatan(); }
     private void btnToggleActionPerformed(java.awt.event.ActionEvent evt) { toggleJabatan(); }
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) { deleteJabatan(); }
-    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) { loadJabatan(); }
+    @Override public void refreshData() { loadJabatan(); }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdd;
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnEdit;
-    private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnToggle;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JPanel rootPanel;

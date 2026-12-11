@@ -11,11 +11,6 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Login />} />
-
-        {/* <Route path="/preview-dashboard" element={<Dashboard />} />
-        <Route path="/preview-list-tugas" element={<ListTugas />} />
-        <Route path="/preview-riwayatAbsensi" element={<RiwayatAbsensi />} /> */}
-
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/list-tugas" element={<ListTugas />} />

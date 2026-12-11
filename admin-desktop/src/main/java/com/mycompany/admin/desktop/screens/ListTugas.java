@@ -8,6 +8,7 @@ import com.mycompany.admin.desktop.api.ApiContext;
 import com.mycompany.admin.desktop.dto.TaskDto;
 import com.mycompany.admin.desktop.dto.VerifyTaskRequest;
 import com.mycompany.admin.desktop.service.TaskApiService;
+import com.mycompany.admin.desktop.util.ExcelTableExporter;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.LinkedHashMap;
@@ -25,7 +26,7 @@ import java.util.function.Consumer;
  *
  * @author argag
  */
-public class ListTugas extends javax.swing.JFrame {
+public class ListTugas extends javax.swing.JFrame implements com.mycompany.admin.desktop.ui.RefreshablePage {
 
     public enum PageMode { MANAGEMENT, VERIFICATION, REPORT }
 
@@ -111,8 +112,6 @@ public class ListTugas extends javax.swing.JFrame {
             form.setLocationRelativeTo(this);
             form.setVisible(true);
         });
-        JMenuItem refresh = new JMenuItem("Muat ulang");
-        refresh.addActionListener(evt -> loadTasks());
         JMenuItem edit = new JMenuItem("Ubah data tugas terpilih");
         edit.addActionListener(evt -> editSelected());
         JMenuItem delete = new JMenuItem("Hapus tugas terpilih");
@@ -122,18 +121,18 @@ public class ListTugas extends javax.swing.JFrame {
         btnVerify.setVisible(pageMode == PageMode.VERIFICATION);
         btnEdit.setVisible(pageMode == PageMode.REPORT);
         btnDelete.setVisible(pageMode == PageMode.REPORT);
-        btnRefresh.setVisible(pageMode != PageMode.MANAGEMENT);
         btnVerify.addActionListener(evt -> verifySelected());
         btnEdit.addActionListener(evt -> editSelected());
         btnDelete.addActionListener(evt -> deleteSelected());
-        btnRefresh.addActionListener(evt -> loadTasks());
+        btnExport.setVisible(pageMode == PageMode.REPORT);
+        btnExport.addActionListener(evt -> ExcelTableExporter.export(this, jTable1,
+                "DaftarTugas.xlsx", "Daftar Tugas"));
         if (pageMode == PageMode.MANAGEMENT) {
             menu.add(create); menu.add(edit); menu.add(delete);
         } else if (pageMode == PageMode.VERIFICATION) {
             menu.add(verify);
         }
         if (pageMode != PageMode.REPORT) menu.addSeparator();
-        menu.add(refresh);
         bar.add(menu);
         setJMenuBar(bar);
         jTable1.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -142,6 +141,8 @@ public class ListTugas extends javax.swing.JFrame {
             }
         });
     }
+
+    @Override public void refreshData() { loadTasks(); }
 
     public void loadTasks() {
         taskModel.setRowCount(0);
@@ -383,7 +384,7 @@ public class ListTugas extends javax.swing.JFrame {
         btnVerify = new javax.swing.JButton();
         btnEdit = new javax.swing.JButton();
         btnDelete = new javax.swing.JButton();
-        btnRefresh = new javax.swing.JButton();
+        btnExport = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
 
@@ -410,8 +411,8 @@ public class ListTugas extends javax.swing.JFrame {
         btnDelete.setText("Hapus Tugas Terpilih");
         jPanel1.add(btnDelete, new org.netbeans.lib.awtextra.AbsoluteConstraints(702, 76, 170, 36));
 
-        btnRefresh.setText("Muat Ulang");
-        jPanel1.add(btnRefresh, new org.netbeans.lib.awtextra.AbsoluteConstraints(882, 76, 150, 36));
+        btnExport.setText("Export Excel");
+        jPanel1.add(btnExport, new org.netbeans.lib.awtextra.AbsoluteConstraints(882, 76, 166, 36));
 
         jTable1.setRowHeight(30);
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
@@ -470,8 +471,8 @@ public class ListTugas extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnEdit;
-    private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnVerify;
+    private javax.swing.JButton btnExport;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;

@@ -21,7 +21,7 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author nafan
  */
-public class AbsensiHariIn extends javax.swing.JFrame {
+public class AbsensiHariIn extends javax.swing.JFrame implements com.mycompany.admin.desktop.ui.RefreshablePage {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AbsensiHariIn.class.getName());
 
@@ -51,6 +51,7 @@ private void loadAttendance(LocalDate date) {
             try {
                 List<AttendanceDto> records = get();
                 DefaultTableModel model = (DefaultTableModel) tblabsensi.getModel();
+                model.setRowCount(0);
                 for (AttendanceDto row : records) {
                     if (!date.toString().equals(row.tanggal())) continue;
                     var user = row.user();
@@ -83,7 +84,6 @@ private String clock(String value) {
     private void initComponents() {
 
         jPanel1 = new javax.swing.JPanel();
-        bexport = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblabsensi = new javax.swing.JTable();
         AbsensiHariIni = new javax.swing.JLabel();
@@ -97,12 +97,6 @@ private String clock(String value) {
         jPanel1.setBackground(new java.awt.Color(153, 255, 255));
         jPanel1.setPreferredSize(new java.awt.Dimension(1080, 690));
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        bexport.setBackground(new java.awt.Color(0, 153, 255));
-        bexport.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        bexport.setForeground(new java.awt.Color(255, 255, 255));
-        bexport.setText("Export");
-        jPanel1.add(bexport, new org.netbeans.lib.awtextra.AbsoluteConstraints(900, 66, 148, 36));
 
         tblabsensi.setRowHeight(30);
         tblabsensi.setModel(new javax.swing.table.DefaultTableModel(
@@ -141,6 +135,10 @@ private String clock(String value) {
     /**
      * @param args the command line arguments
      */
+    @Override public void refreshData() {
+        loadAttendance(LocalDate.now(ZoneId.of("Asia/Jakarta")));
+    }
+
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
@@ -165,7 +163,6 @@ private String clock(String value) {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel AbsensiHariIni;
-    private javax.swing.JButton bexport;
     private javax.swing.JLabel bg;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;

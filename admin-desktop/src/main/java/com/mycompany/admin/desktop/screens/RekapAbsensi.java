@@ -7,6 +7,7 @@ package com.mycompany.admin.desktop.screens;
 import com.mycompany.admin.desktop.api.ApiContext;
 import com.mycompany.admin.desktop.dto.AttendanceDto;
 import com.mycompany.admin.desktop.service.AttendanceApiService;
+import com.mycompany.admin.desktop.util.ExcelTableExporter;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -17,7 +18,7 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author nafan
  */
-public class RekapAbsensi extends javax.swing.JFrame {
+public class RekapAbsensi extends javax.swing.JFrame implements com.mycompany.admin.desktop.ui.RefreshablePage {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RekapAbsensi.class.getName());
     private List<AttendanceDto> allRows = List.of();
@@ -40,6 +41,7 @@ public class RekapAbsensi extends javax.swing.JFrame {
         txtStartDate.setToolTipText("Format tanggal: yyyy-MM-dd");
         txtEndDate.setToolTipText("Format tanggal: yyyy-MM-dd");
         btnApplyFilter.addActionListener(evt -> applyDateFilter());
+        btnExport.addActionListener(evt -> exportVisibleRows());
         txtStartDate.addActionListener(evt -> applyDateFilter());
         txtEndDate.addActionListener(evt -> applyDateFilter());
 
@@ -65,6 +67,8 @@ public class RekapAbsensi extends javax.swing.JFrame {
         }.execute();
     }
 
+    @Override public void refreshData() { loadSummary(); }
+
     private void applyDateFilter() {
         try {
             LocalDate startDate = parseOptionalDate(txtStartDate.getText());
@@ -83,6 +87,10 @@ public class RekapAbsensi extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Gunakan format tanggal yyyy-MM-dd, contoh 2026-10-24.",
                     "Format tanggal tidak valid", JOptionPane.WARNING_MESSAGE);
         }
+    }
+
+    private void exportVisibleRows() {
+        ExcelTableExporter.export(this, jTable1, "RekapAbsensi.xlsx", "Rekap Absensi");
     }
 
     private LocalDate parseOptionalDate(String value) {
@@ -139,6 +147,7 @@ public class RekapAbsensi extends javax.swing.JFrame {
         lblEndDate = new javax.swing.JLabel();
         txtEndDate = new javax.swing.JTextField();
         btnApplyFilter = new javax.swing.JButton();
+        btnExport = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
         jPanel5 = new javax.swing.JPanel();
@@ -174,6 +183,9 @@ public class RekapAbsensi extends javax.swing.JFrame {
 
         btnApplyFilter.setText("Terapkan");
         getContentPane().add(btnApplyFilter, new org.netbeans.lib.awtextra.AbsoluteConstraints(512, 234, 120, 32));
+
+        btnExport.setText("Export Excel");
+        getContentPane().add(btnExport, new org.netbeans.lib.awtextra.AbsoluteConstraints(644, 234, 132, 32));
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -381,6 +393,7 @@ public class RekapAbsensi extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnApplyFilter;
+    private javax.swing.JButton btnExport;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;

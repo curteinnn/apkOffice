@@ -295,7 +295,7 @@
               </Properties>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="760" y="24" width="230" height="26"/>
+                  <AbsoluteConstraints x="760" y="24" width="110" height="26"/>
                 </Constraint>
               </Constraints>
             </Component>

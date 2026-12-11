@@ -1,10 +1,7 @@
+
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export async function login(username, password) {
-  if (!API_URL) {
-    throw new Error("URL backend belum dikonfigurasi.");
-  }
-
   const response = await fetch(`${API_URL}/api/auth/login`, {
     method: "POST",
     headers: {
@@ -39,10 +36,6 @@ export async function login(username, password) {
 }
 
 export async function apiRequest(endpoint, options = {}) {
-  if (!API_URL) {
-    throw new Error("URL backend belum dikonfigurasi.");
-  }
-
   const headers = {
     Accept: "application/json",
     ...options.headers,

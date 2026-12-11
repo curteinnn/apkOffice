@@ -26,7 +26,7 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author argag
  */
-public class TambahKaryawan extends javax.swing.JFrame {
+public class TambahKaryawan extends javax.swing.JFrame implements com.mycompany.admin.desktop.ui.RefreshablePage {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TambahKaryawan.class.getName());
     private JTextField usernameField;
@@ -379,6 +379,10 @@ public class TambahKaryawan extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    @Override public void refreshData() {
+        loadEmployees();
+        loadJabatanOptions();
+    }
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) { createEmployee(); }
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) { editSelectedEmployee(); }
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) { deleteSelectedEmployee(); }

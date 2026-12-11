@@ -1,14 +1,12 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGSAP } from "@gsap/react";
 import { animationDashboard } from "../animations/animationDashboard";
-import ChangePasswordModal from "../components/changePasswordModal";
+import ProfileNavbar from "../components/ProfileNavbar";
 import useAttendance from "../hooks/useAttendance";
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const user = JSON.parse(sessionStorage.getItem("user") || "null");
-  const [showPasswordModal, setShowPasswordModal] = useState(false);
 
   const {
     isCheckedIn,
@@ -31,30 +29,16 @@ export default function Dashboard() {
   });
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-linear-to-br from-blue-400 to-white p-4 sm:p-8">
-      <section className="card-dashboard w-full max-w-5xl py-3">
-        <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="title px-1 text-2xl font-bold text-gray-900 sm:text-3xl">
-              WELCOME TO MYIN
-            </h1>
-
-            <p className="mt-2 px-1 text-sm text-gray-700">
-              Halo, {user?.namaLengkap || "Karyawan"}!
-            </p>
-          </div>
-
-          <div className="rounded-lg bg-white/70 px-4 py-3 shadow-sm">
-            <p className="text-sm text-gray-500">Jabatan</p>
-            <p className="font-medium text-gray-800">{user?.jabatan || "-"}</p>
-          </div>
-        </header>
-
-        <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="flex min-h-20 items-center justify-between rounded-xl bg-white p-5">
+    <main className="min-h-screen bg-linear-to-br from-blue-400 to-white px-4 pb-4 pt-20 sm:px-8 sm:pb-8 sm:pt-24">
+      <ProfileNavbar user={user} onLogout={handleLogout} />
+      <section className="card-dashboard mx-auto mt-5 w-full max-w-5xl py-3">
+        <div className="mt-8 grid grid-cols-2 gap-2 sm:gap-4">
+          <div className="flex min-w-0 min-h-32 flex-col items-start justify-between gap-3 rounded-xl bg-white p-3 sm:min-h-20 sm:flex-row sm:items-center sm:p-5">
             <div>
-              <p className="font-medium text-blue-950">Absen Masuk</p>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="text-sm font-medium text-blue-950 sm:text-base">
+                Absen Masuk
+              </p>
+              <p className="mt-1 text-[10px] leading-tight text-gray-500 sm:text-xs">
                 {isCheckedIn ? "Sudah absen hari ini" : "Belum absen"}
               </p>
             </div>
@@ -63,7 +47,7 @@ export default function Dashboard() {
               type="button"
               onClick={handleCheckIn}
               disabled={isCheckedIn}
-              className={`rounded-lg px-5 py-2 text-sm text-white transition ${
+              className={`w-full rounded-lg px-2 py-2 text-xs text-white transition sm:w-auto sm:px-5 sm:text-sm ${
                 isCheckedIn
                   ? "cursor-not-allowed bg-green-500"
                   : "cursor-pointer bg-blue-500 hover:bg-blue-600"
@@ -73,10 +57,12 @@ export default function Dashboard() {
             </button>
           </div>
 
-          <div className="flex min-h-20 items-center justify-between rounded-xl bg-white p-5">
+          <div className="flex min-w-0 min-h-32 flex-col items-start justify-between gap-3 rounded-xl bg-white p-3 sm:min-h-20 sm:flex-row sm:items-center sm:p-5">
             <div>
-              <p className="font-medium text-blue-950">Absen Keluar</p>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="text-sm font-medium text-blue-950 sm:text-base">
+                Absen Keluar
+              </p>
+              <p className="mt-1 text-[10px] leading-tight text-gray-500 sm:text-xs">
                 {isCheckedOut
                   ? "Sudah absen keluar"
                   : isCheckedIn
@@ -89,7 +75,7 @@ export default function Dashboard() {
               type="button"
               onClick={handleCheckOut}
               disabled={!isCheckedIn || isCheckedOut}
-              className={`rounded-lg px-4 py-2 text-sm text-white transition ${
+              className={`w-full rounded-lg px-2 py-2 text-xs text-white transition sm:w-auto sm:px-4 sm:text-sm ${
                 !isCheckedIn || isCheckedOut
                   ? "cursor-not-allowed bg-gray-400"
                   : "cursor-pointer bg-blue-500 hover:bg-blue-600"
@@ -106,13 +92,25 @@ export default function Dashboard() {
             onClick={() => navigate("/list-tugas")}
             className="card-dashboard flex min-h-40 flex-col items-center justify-center rounded-xl bg-blue-200 p-6 text-center transition hover:bg-blue-300"
           >
-            <h2 className="text-lg font-semibold text-blue-950">
-              Daftar Tugas
-            </h2>
-
-            <p className="mt-2 text-sm text-blue-800">
-              Lorem, ipsum dolor sit amet consectetur adipisicing elit. Alias,
-            </p>
+            <div className="flex items-center gap-3">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-8 w-8 shrink-0 text-blue-700"
+              >
+                <rect width="8" height="4" x="8" y="2" rx="1" />
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <path d="M12 11h4M12 16h4M8 11h.01M8 16h.01" />
+              </svg>
+              <h2 className="text-left text-lg font-semibold text-blue-950">
+                Daftar Tugas
+              </h2>
+            </div>
           </button>
 
           <button
@@ -120,37 +118,28 @@ export default function Dashboard() {
             onClick={() => navigate("/riwayatAbsensi")}
             className="card-dashboard flex min-h-40 flex-col items-center justify-center rounded-xl bg-blue-200 p-6 text-center transition hover:bg-blue-300"
           >
-            <h2 className="text-lg font-semibold text-blue-950">
-              Riwayat Absensi
-            </h2>
-
-            <p className="mt-2 text-sm text-blue-800">
-              Lorem ipsum, dolor sit amet consectetur adipisicing elit. Maxime
-              nostrum quia, minus aliquid error tempora non exercitationem.
-            </p>
-          </button>
-        </div>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => setShowPasswordModal(true)}
-            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-          >
-            Ubah Password
-          </button>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="rounded-lg bg-red-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-600"
-          >
-            Logout
+            <div className="flex items-center gap-3">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-8 w-8 shrink-0 text-blue-700"
+              >
+                <path d="M8 2v4M16 2v4" />
+                <rect width="18" height="18" x="3" y="4" rx="2" />
+                <path d="M3 10h18m-12 6 2 2 4-4" />
+              </svg>
+              <h2 className="text-left text-lg font-semibold text-blue-950">
+                Riwayat Absensi
+              </h2>
+            </div>
           </button>
         </div>
       </section>
-      {showPasswordModal && (
-        <ChangePasswordModal onClose={() => setShowPasswordModal(false)} />
-      )}
       {checkoutWarning && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div
@@ -159,16 +148,28 @@ export default function Dashboard() {
             aria-labelledby="checkout-warning-title"
             className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl"
           >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-2xl">
-              ⚠️
-            </div>{" "}
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-7 w-7 text-amber-700"
+              >
+                <path d="m10.29 3.86-8.47 14.66A2 2 0 0 0 3.53 21h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <path d="M12 9v4M12 17h.01" />
+              </svg>
+            </div>
             <h2
               id="checkout-warning-title"
               className="mt-4 text-xl font-bold text-gray-900"
             >
               Tugas Belum Selesai
             </h2>
-              <p className="mt-2 break-words text-sm leading-relaxed text-gray-600">
+            <p className="mt-2 break-words text-sm leading-relaxed text-gray-600">
               {checkoutWarning}
             </p>
             <button
